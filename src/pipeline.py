@@ -16,7 +16,7 @@ class RAGPipeline:
                  generator: Generator | None = None, chunk_size: int = 500, overlap: int = 50):
         self.embedder = embedder or Embedder()
         self.store = store or VectorStore()
-        self.generator = generator or Generator(model="llama-3.1-8b-instant", provider="groq")
+        self.generator = generator or Generator(model="qwen/qwen3.8-27b", provider="groq")
         self.chunk_size = chunk_size
         self.overlap = overlap
 

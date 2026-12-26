@@ -9,7 +9,7 @@ GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
 
 class Generator:
-    def __init__(self, model: str = "llama-3.1-8b-instant", provider: str = "groq",
+    def __init__(self, model: str = "qwen/qwen3.8-27b", provider: str = "groq",
                  base_url: str | None = None, api_key: str | None = None):
         self.model = model
         self.provider = provider

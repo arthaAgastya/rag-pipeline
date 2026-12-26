@@ -81,7 +81,7 @@ mkdir -p data && echo "Our refund policy is 30 days." > data/policy.txt
 python -m src.cli ingest ./data
 
 # 3. Ask
-python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (llama-3.1-8b) by default
+python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (qwen/qwen3.8-27b) by default
 ```
 
 ## ⚙️ Configuration
@@ -98,7 +98,7 @@ python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (llama
 ```python
 from src.pipeline import RAGPipeline
 
-pipe = RAGPipeline()  # defaults: Groq llama-3.1-8b + sentence-transformers + Chroma
+pipe = RAGPipeline()  # defaults: Groq qwen/qwen3.8-27b + sentence-transformers + Chroma
 pipe.ingest("./data")
 res = pipe.ask("What is the refund policy?")
 print(res["answer"])

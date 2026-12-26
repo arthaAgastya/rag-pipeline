@@ -19,7 +19,7 @@ def main():
     p_ask = sub.add_parser("ask", help="Ask a question")
     p_ask.add_argument("question", type=str)
     p_ask.add_argument("--top-k", type=int, default=5)
-    p_ask.add_argument("--model", type=str, default="llama-3.1-8b-instant")
+    p_ask.add_argument("--model", type=str, default="qwen/qwen3.8-27b")
     p_ask.add_argument("--provider", type=str, default="groq", choices=["groq", "openai"])
     p_ask.add_argument("--persist", type=str, default=None)
 
