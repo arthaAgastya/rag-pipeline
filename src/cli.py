@@ -19,7 +19,8 @@ def main():
     p_ask = sub.add_parser("ask", help="Ask a question")
     p_ask.add_argument("question", type=str)
     p_ask.add_argument("--top-k", type=int, default=5)
-    p_ask.add_argument("--model", type=str, default="gpt-4o-mini")
+    p_ask.add_argument("--model", type=str, default="llama-3.3-70b-versatile")
+    p_ask.add_argument("--provider", type=str, default="groq", choices=["groq", "openai"])
     p_ask.add_argument("--persist", type=str, default=None)
 
     args = parser.parse_args()
@@ -32,7 +33,7 @@ def main():
 
     elif args.cmd == "ask":
         pipe = RAGPipeline(store=__import__("src.store", fromlist=["VectorStore"]).VectorStore(persist_dir=args.persist),
-                           generator=__import__("src.generate", fromlist=["Generator"]).Generator(model=args.model))
+                           generator=__import__("src.generate", fromlist=["Generator"]).Generator(model=args.model, provider=args.provider))
         res = pipe.ask(args.question, top_k=args.top_k)
         print(f"Q: {res['question']}\n")
         print(f"A: {res['answer']}\n")

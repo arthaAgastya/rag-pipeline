@@ -71,6 +71,9 @@ cd rag-pipeline
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
+# 0. Set your Groq API key (default provider)
+export GROQ_API_KEY=gsk_...
+
 # 1. Put your .txt / .md files in ./data
 mkdir -p data && echo "Our refund policy is 30 days." > data/policy.txt
 
@@ -78,14 +81,16 @@ mkdir -p data && echo "Our refund policy is 30 days." > data/policy.txt
 python -m src.cli ingest ./data
 
 # 3. Ask
-python -m src.cli ask "What is the refund policy?" --top-k 5
+python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (llama-3.3-70b) by default
 ```
 
 ## ⚙️ Configuration
 
 | Env var | Default | Description |
 |---------|---------|-------------|
-| `OPENAI_API_KEY` | — | LLM API key |
+| `GROQ_API_KEY` | — | Groq API key (default provider) |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Groq endpoint |
+| `OPENAI_API_KEY` | — | OpenAI API key (when `--provider openai`) |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint (use Ollama/vLLM here) |
 
 ## 🐍 Python API
@@ -93,12 +98,15 @@ python -m src.cli ask "What is the refund policy?" --top-k 5
 ```python
 from src.pipeline import RAGPipeline
 
-pipe = RAGPipeline()
+pipe = RAGPipeline()  # defaults: Groq llama-3.3-70b + sentence-transformers + Chroma
 pipe.ingest("./data")
 res = pipe.ask("What is the refund policy?")
 print(res["answer"])
 for c in res["contexts"]:
     print(c["source"], c["distance"])
+
+# Use a different provider/model:
+# pipe = RAGPipeline(generator=Generator(model="gpt-4o-mini", provider="openai"))
 ```
 
 ## 🧪 Tests

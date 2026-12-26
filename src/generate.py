@@ -5,11 +5,20 @@ import os
 from typing import List, Dict
 
 
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+
 class Generator:
-    def __init__(self, model: str = "gpt-4o-mini", base_url: str | None = None, api_key: str | None = None):
+    def __init__(self, model: str = "llama-3.3-70b-versatile", provider: str = "groq",
+                 base_url: str | None = None, api_key: str | None = None):
         self.model = model
-        self.base_url = base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
-        self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
+        self.provider = provider
+        if provider == "groq":
+            self.base_url = base_url or os.environ.get("GROQ_BASE_URL", GROQ_BASE_URL)
+            self.api_key = api_key or os.environ.get("GROQ_API_KEY", "")
+        else:
+            self.base_url = base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+            self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
 
     def generate(self, question: str, contexts: List[Dict]) -> str:
         ctx = "\n\n".join(f"[{i+1}] {c['text']}" for i, c in enumerate(contexts))
