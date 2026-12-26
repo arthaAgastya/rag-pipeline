@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+data/
+chroma_db/
+*.safetensors
+*.bin
+.ipynb_checkpoints/

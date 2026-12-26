@@ -1,0 +1,118 @@
+---
+language:
+  - en
+license: apache-2.0
+pipeline_tag: text-generation
+tags:
+  - rag
+  - retrieval-augmented-generation
+  - embeddings
+  - chromadb
+  - llm
+---
+
+<h1 align="center">🔍 RAG Pipeline — Retrieval-Augmented Generation</h1>
+
+<p align="center">
+  A clean, modular, production-ready <strong>RAG</strong> pipeline: ingest → chunk → embed → store → retrieve → generate. Built for real client demos and Indonesian/English knowledge bases.
+</p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="ChromaDB" src="https://img.shields.io/badge/ChromaDB-4A154B">
+  <img alt="Sentence-Transformers" src="https://img.shields.io/badge/Sentence--Transformers-FF6F00">
+  <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI--compatible-412991?logo=openai&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-blue">
+</p>
+
+---
+
+## ✨ Why this repo
+
+- **Modular** — every stage (`ingest`, `chunk`, `embed`, `store`, `retrieve`, `generate`) is a standalone module. Swap embeddings, vector stores, or LLMs without touching the rest.
+- **Pluggable** — bring your own embedder (`fn=`), store (Chroma or in-memory cosine fallback), or generator (OpenAI-compatible, including local Ollama/vLLM).
+- **Edge-friendly** — works offline with local embeddings and a local LLM endpoint.
+
+## 🏗 Architecture
+
+```
+Documents ──► Ingest ──► Chunk ──► Embed ──► Store (Chroma)
+                                                │
+Question ──► Embed ──► Retrieve (top-k) ────────┘
+                              │
+                              ▼
+                    Generate (LLM with context)
+```
+
+## 📂 Project structure
+
+```
+rag-pipeline/
+├── src/
+│   ├── ingest.py      # load files/directories
+│   ├── chunk.py       # fixed-size chunking with overlap
+│   ├── embed.py       # sentence-transformers (or custom fn)
+│   ├── store.py       # ChromaDB + in-memory cosine fallback
+│   ├── retrieve.py    # top-k retrieval
+│   ├── generate.py    # OpenAI-compatible generation
+│   ├── pipeline.py    # end-to-end orchestrator
+│   └── cli.py         # command-line interface
+├── examples/basic.py
+├── tests/test_chunk.py
+├── requirements.txt
+└── LICENSE
+```
+
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/arthaAgastya/rag-pipeline.git
+cd rag-pipeline
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Put your .txt / .md files in ./data
+mkdir -p data && echo "Our refund policy is 30 days." > data/policy.txt
+
+# 2. Ingest
+python -m src.cli ingest ./data
+
+# 3. Ask
+python -m src.cli ask "What is the refund policy?" --top-k 5
+```
+
+## ⚙️ Configuration
+
+| Env var | Default | Description |
+|---------|---------|-------------|
+| `OPENAI_API_KEY` | — | LLM API key |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint (use Ollama/vLLM here) |
+
+## 🐍 Python API
+
+```python
+from src.pipeline import RAGPipeline
+
+pipe = RAGPipeline()
+pipe.ingest("./data")
+res = pipe.ask("What is the refund policy?")
+print(res["answer"])
+for c in res["contexts"]:
+    print(c["source"], c["distance"])
+```
+
+## 🧪 Tests
+
+```bash
+pytest -q
+```
+
+## 🤝 Commercial inquiries
+
+For custom RAG pipelines, evaluation rubrics, or production NLP deployments, see [Sleepy Neuron Laboratory](https://github.com/SleepyNeuron).
+
+---
+
+<p align="center">
+  <sub>Built with 🇮🇩 by <a href="https://github.com/arthaAgastya">I Made Artha Agastya, Ph.D.</a> · Apache-2.0</sub>
+</p>
