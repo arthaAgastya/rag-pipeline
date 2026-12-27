@@ -17,8 +17,8 @@ class Generator:
             self.base_url = base_url or os.environ.get("GROQ_BASE_URL", GROQ_BASE_URL)
             self.api_key = api_key or os.environ.get("GROQ_API_KEY", "")
         else:
-            self.base_url = base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
-            self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
+            self.base_url = base_url or os.environ.get("OPENAI_BASE_URL", "http://localhost:11434/v1")
+            self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "ollama")
 
     def generate(self, question: str, contexts: List[Dict]) -> str:
         ctx = "\n\n".join(f"[{i+1}] {c['text']}" for i, c in enumerate(contexts))
