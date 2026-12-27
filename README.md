@@ -34,6 +34,25 @@ app_file: app.py
 
 ---
 
+## 🚀 How to use this Space
+
+1. **Cold-start**: Visit the Space URL — it may take a minute to wake on first load.
+2. **Set your provider** (sidebar):
+   - **Ollama (local)**: Provider = `openai`, Model = `qwen3.5:9b`, Base URL = `http://localhost:11434/v1`
+   - **Groq**: Provider = `groq`, Model = `qwen/qwen3.8-27b`, set `GROQ_API_KEY` in Space Settings → Secrets
+3. **Upload Indonesian tax/finance laws** (`.txt` files) to the data folder, or convert PDFs first:
+   ```bash
+   python -m src.pdf_to_txt ./downloads/*.pdf --out-dir ./data/indonesian-law/tax --overwrite
+   ```
+4. **Click "Ingest documents"** to build the vector store.
+5. **Ask questions**, e.g.:
+   - *"Berapa tarif PPh Pasal 21 untuk Rp100 juta?"*
+   - *"Apa saja objek pajak PPh Pasal 23?"*
+
+Enable **Legal mode** and **Status filter: Berlaku** for Pasal-aware citations and to exclude revoked regulations.
+
+---
+
 ## ✨ Why this repo
 
 - **Modular** — every stage (`ingest`, `chunk`, `embed`, `store`, `retrieve`, `generate`) is standalone. Swap embeddings, vector stores, or LLMs without touching the rest.
