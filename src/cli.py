@@ -22,6 +22,7 @@ def main():
     p_ask.add_argument("--top-k", type=int, default=5)
     p_ask.add_argument("--model", type=str, default="qwen/qwen3.8-27b")
     p_ask.add_argument("--provider", type=str, default="groq", choices=["groq", "openai"])
+    p_ask.add_argument("--base-url", type=str, default=None, help="OpenAI-compatible base URL (e.g. http://localhost:11434/v1 for Ollama)")
     p_ask.add_argument("--persist", type=str, default="./chroma_db")
 
     args = parser.parse_args()
@@ -35,7 +36,7 @@ def main():
 
     elif args.cmd == "ask":
         pipe = RAGPipeline(store=__import__("src.store", fromlist=["VectorStore"]).VectorStore(persist_dir=persist),
-                           generator=__import__("src.generate", fromlist=["Generator"]).Generator(model=args.model, provider=args.provider))
+                           generator=__import__("src.generate", fromlist=["Generator"]).Generator(model=args.model, provider=args.provider, base_url=args.base_url))
         res = pipe.ask(args.question, top_k=args.top_k)
         print(f"Q: {res['question']}\n")
         print(f"A: {res['answer']}\n")
