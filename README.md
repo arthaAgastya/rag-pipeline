@@ -91,9 +91,9 @@ export GROQ_API_KEY=gsk_...
 mkdir -p data && echo "Our refund policy is 30 days." > data/policy.txt
 
 # 2. Ingest
-python -m src.cli ingest ./data
+python -m src.cli ingest ./data  # persists to ./chroma_db by default
 
-# 3. Ask
+# 3. Ask (same store, works in a separate process)
 python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (qwen/qwen3.8-27b) by default
 ```
 
@@ -123,6 +123,8 @@ uvicorn src.api:app --reload --port 8000
 ```bash
 streamlit run app.py
 ```
+
+**Persistence:** the CLI defaults `--persist ./chroma_db`, so `ingest` and `ask` share the same ChromaDB store across separate processes. Requires `chromadb` (in `requirements.txt`). Pass `--persist ""` for in-memory (data lost between calls).
 
 ## ⚙️ Configuration
 
