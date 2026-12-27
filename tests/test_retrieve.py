@@ -14,7 +14,7 @@ class FakeStore:
     def __init__(self, results):
         self.results = results
 
-    def query(self, embedding, top_k=5):
+    def query(self, embedding, top_k=5, filter_metadata=None):
         return self.results[:top_k]
 
 

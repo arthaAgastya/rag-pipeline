@@ -21,10 +21,10 @@ class FakeStore:
         self.added = None
         self.query_result = [{"text": "ctx1", "source": "s1", "distance": 0.1}]
 
-    def add(self, docs, embeddings):
-        self.added = (docs, embeddings)
+    def add(self, docs, embeddings, metadatas=None):
+        self.added = (docs, embeddings, metadatas)
 
-    def query(self, embedding, top_k=5):
+    def query(self, embedding, top_k=5, filter_metadata=None):
         return self.query_result
 
 

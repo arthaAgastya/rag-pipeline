@@ -64,14 +64,16 @@ rag-pipeline/
 │   ├── generate.py    # OpenAI-compatible generation (Groq default)
 │   ├── pipeline.py    # end-to-end orchestrator
 │   ├── cli.py         # command-line interface (ingest / ask)
-│   └── api.py         # FastAPI serving layer
+│   ├── api.py         # FastAPI serving layer
+│   └── pdf_to_txt.py  # PDF → plain-text converter
 ├── app.py             # Streamlit demo UI
 ├── examples/basic.py
 ├── tests/
 │   ├── test_chunk.py
 │   ├── test_store.py
 │   ├── test_retrieve.py
-│   └── test_pipeline.py
+│   ├── test_pipeline.py
+│   └── test_pdf_to_txt.py
 ├── requirements.txt
 └── LICENSE
 ```
@@ -95,6 +97,28 @@ python -m src.cli ingest ./data  # persists to ./chroma_db by default
 
 # 3. Ask (same store, works in a separate process)
 python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (qwen/qwen3.8-27b) by default
+```
+
+## 📄 Convert PDF laws to text (for Indonesian tax/finance laws)
+
+Government regulations usually come as PDFs. Convert them to text before ingesting:
+
+```bash
+# Install PDF dependencies
+pip install pypdf pdfplumber
+
+# Convert single PDF
+python -m src.pdf_to_txt ./downloads/UU_PPh.pdf --out-dir ./data/indonesian-law/tax
+
+# Convert all PDFs in a folder
+python -m src.pdf_to_txt ./downloads/*.pdf --out-dir ./data/indonesian-law/tax --overwrite
+
+# Then ingest
+python -m src.cli ingest ./data/indonesian-law --strategy sentences --chunk-size 800 --overlap 100
+
+# Ask
+python -m src.cli ask "Apa saja objek pajak PPh Pasal 21?" \
+  --provider openai --model qwen3.5:9b --base-url http://localhost:11434/v1 --top-k 5
 ```
 
 ### CLI options
