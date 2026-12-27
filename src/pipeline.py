@@ -20,11 +20,23 @@ class RAGPipeline:
         self.chunk_size = chunk_size
         self.overlap = overlap
 
-    def ingest(self, source) -> int:
+    def ingest(
+        self,
+        source,
+        chunk_size: int | None = None,
+        overlap: int | None = None,
+        strategy: str = "fixed",
+    ) -> int:
         from pathlib import Path
+
         p = Path(source)
         docs = load_directory(p) if p.is_dir() else load_file(p)
-        chunks = chunk_documents(docs, self.chunk_size, self.overlap)
+        chunks = chunk_documents(
+            docs,
+            size=chunk_size if chunk_size is not None else self.chunk_size,
+            overlap=overlap if overlap is not None else self.overlap,
+            strategy=strategy,
+        )
         embs = self.embedder.encode([c["text"] for c in chunks])
         self.store.add(chunks, embs)
         return len(chunks)

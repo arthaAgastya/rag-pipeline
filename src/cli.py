@@ -14,6 +14,7 @@ def main():
     p_ing.add_argument("source", type=Path)
     p_ing.add_argument("--chunk-size", type=int, default=500)
     p_ing.add_argument("--overlap", type=int, default=50)
+    p_ing.add_argument("--strategy", type=str, default="fixed", choices=["fixed", "sentences"])
     p_ing.add_argument("--persist", type=str, default=None)
 
     p_ask = sub.add_parser("ask", help="Ask a question")
@@ -28,7 +29,7 @@ def main():
     if args.cmd == "ingest":
         pipe = RAGPipeline(chunk_size=args.chunk_size, overlap=args.overlap,
                            store=__import__("src.store", fromlist=["VectorStore"]).VectorStore(persist_dir=args.persist))
-        n = pipe.ingest(args.source)
+        n = pipe.ingest(args.source, chunk_size=args.chunk_size, overlap=args.overlap, strategy=args.strategy)
         print(f"Ingested {n} chunks from {args.source}")
 
     elif args.cmd == "ask":

@@ -9,6 +9,8 @@ tags:
   - embeddings
   - chromadb
   - llm
+  - fastapi
+  - streamlit
 ---
 
 <h1 align="center">🔍 RAG Pipeline — Retrieval-Augmented Generation</h1>
@@ -21,7 +23,9 @@ tags:
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="ChromaDB" src="https://img.shields.io/badge/ChromaDB-4A154B">
   <img alt="Sentence-Transformers" src="https://img.shields.io/badge/Sentence--Transformers-FF6F00">
-  <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI--compatible-412991?logo=openai&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white">
+  <img alt="OpenAI-compatible" src="https://img.shields.io/badge/OpenAI--compatible-412991?logo=openai&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-blue">
 </p>
 
@@ -29,19 +33,21 @@ tags:
 
 ## ✨ Why this repo
 
-- **Modular** — every stage (`ingest`, `chunk`, `embed`, `store`, `retrieve`, `generate`) is a standalone module. Swap embeddings, vector stores, or LLMs without touching the rest.
-- **Pluggable** — bring your own embedder (`fn=`), store (Chroma or in-memory cosine fallback), or generator (OpenAI-compatible, including local Ollama/vLLM).
+- **Modular** — every stage (`ingest`, `chunk`, `embed`, `store`, `retrieve`, `generate`) is standalone. Swap embeddings, vector stores, or LLMs without touching the rest.
+- **Pluggable** — bring your own embedder (`fn=`), store (Chroma or in-memory cosine fallback), or generator (OpenAI-compatible: Groq, Ollama, vLLM).
+- **Two chunking strategies** — `fixed` (character windows) or `sentences` (keeps sentences intact).
 - **Edge-friendly** — works offline with local embeddings and a local LLM endpoint.
+- **Serve it** — FastAPI API + Streamlit demo UI included.
 
 ## 🏗 Architecture
 
 ```
 Documents ──► Ingest ──► Chunk ──► Embed ──► Store (Chroma)
-                                                │
-Question ──► Embed ──► Retrieve (top-k) ────────┘
-                              │
-                              ▼
-                    Generate (LLM with context)
+                                                 │
+Question ──► Embed ──► Retrieve (top-k) ─────────┘
+                               │
+                               ▼
+                        Generate (LLM with context)
 ```
 
 ## 📂 Project structure
@@ -49,16 +55,23 @@ Question ──► Embed ──► Retrieve (top-k) ────────┘
 ```
 rag-pipeline/
 ├── src/
-│   ├── ingest.py      # load files/directories
-│   ├── chunk.py       # fixed-size chunking with overlap
+│   ├── __init__.py
+│   ├── ingest.py      # load files/directories (.txt, .md, .json, .csv)
+│   ├── chunk.py       # fixed-size or sentence-aware chunking with overlap
 │   ├── embed.py       # sentence-transformers (or custom fn)
 │   ├── store.py       # ChromaDB + in-memory cosine fallback
 │   ├── retrieve.py    # top-k retrieval
-│   ├── generate.py    # OpenAI-compatible generation
+│   ├── generate.py    # OpenAI-compatible generation (Groq default)
 │   ├── pipeline.py    # end-to-end orchestrator
-│   └── cli.py         # command-line interface
+│   ├── cli.py         # command-line interface (ingest / ask)
+│   └── api.py         # FastAPI serving layer
+├── app.py             # Streamlit demo UI
 ├── examples/basic.py
-├── tests/test_chunk.py
+├── tests/
+│   ├── test_chunk.py
+│   ├── test_store.py
+│   ├── test_retrieve.py
+│   └── test_pipeline.py
 ├── requirements.txt
 └── LICENSE
 ```
@@ -84,6 +97,33 @@ python -m src.cli ingest ./data
 python -m src.cli ask "What is the refund policy?" --top-k 5  # uses Groq (qwen/qwen3.8-27b) by default
 ```
 
+### CLI options
+
+```bash
+# Ingest with sentence-aware chunking
+python -m src.cli ingest ./data --strategy sentences --chunk-size 500 --overlap 50
+
+# Ask with a different model/provider
+python -m src.cli ask "..." --model qwen/qwen3.8-27b --provider groq --top-k 5
+```
+
+## 🖥 Serve & demo
+
+**FastAPI server:**
+
+```bash
+uvicorn src.api:app --reload --port 8000
+# POST /ingest   {"source": "./data", "chunk_size": 500, "overlap": 50, "strategy": "fixed"}
+# POST /ask      {"question": "...", "top_k": 5}
+# GET  /health
+```
+
+**Streamlit UI:**
+
+```bash
+streamlit run app.py
+```
+
 ## ⚙️ Configuration
 
 | Env var | Default | Description |
@@ -100,7 +140,7 @@ from src.pipeline import RAGPipeline
 
 pipe = RAGPipeline()  # defaults: Groq qwen/qwen3.8-27b + sentence-transformers + Chroma
 pipe.ingest("./data")
-res = pipe.ask("What is the refund policy?")
+res = pipe.ask("What is the refund policy?", top_k=5)
 print(res["answer"])
 for c in res["contexts"]:
     print(c["source"], c["distance"])
