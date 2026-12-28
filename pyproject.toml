@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-pipeline"
+version = "0.1.0"
+description = "Modular Retrieval-Augmented Generation pipeline: ingest → chunk → embed → store → retrieve → generate"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "I Made Artha Agastya" }]
+keywords = ["rag", "retrieval-augmented-generation", "embeddings", "chromadb", "llm", "fastapi", "streamlit"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+serve = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+]
+demo = [
+    "streamlit>=1.30.0",
+]
+docs = [
+    "pypdf>=5.0.0",
+    "pdfplumber>=0.11.0",
+    "beautifulsoup4>=4.12.0",
+    "rank_bm25>=0.2.2",
+    "langchain>=0.2.0",
+]
+all = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "streamlit>=1.30.0",
+    "pypdf>=5.0.0",
+    "pdfplumber>=0.11.0",
+    "beautifulsoup4>=4.12.0",
+    "rank_bm25>=0.2.2",
+    "langchain>=0.2.0",
+]
+
+[project.scripts]
+rag = "src.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["src*"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "B", "I", "N"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_ignores = true
